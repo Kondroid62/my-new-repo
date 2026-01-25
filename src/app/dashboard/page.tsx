@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { getexpensesByTrackId } from '@/lib/api';
 
@@ -31,7 +31,18 @@ export default function DashboardPage() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   });
 
-  const fetchItems = async (trackIdParam: string) => {
+  const filterItemsByMonth = useCallback((itemsToFilter: SavedItem[], month: string) => {
+    const filtered = itemsToFilter.filter(item => {
+      if (!item.date) return false;
+      const itemMonth = item.date.substring(0, 7); // YYYY-MM format
+      return itemMonth === month;
+    });
+    setItems(filtered);
+    const total = filtered.reduce((sum: number, item: SavedItem) => sum + item.price, 0);
+    setTotalExpenses(total);
+  }, []);
+
+  const fetchItems = useCallback(async (trackIdParam: string) => {
     try {
       setLoading(true);
       const items = await getexpensesByTrackId(trackIdParam);
@@ -49,7 +60,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedMonth, filterItemsByMonth]);
 
   useEffect(() => {
     // First try sessionStorage, then localStorage
@@ -65,20 +76,9 @@ export default function DashboardPage() {
     }
   }, [fetchItems]);
 
-  const filterItemsByMonth = (itemsToFilter: SavedItem[], month: string) => {
-    const filtered = itemsToFilter.filter(item => {
-      if (!item.date) return false;
-      const itemMonth = item.date.substring(0, 7); // YYYY-MM format
-      return itemMonth === month;
-    });
-    setItems(filtered);
-    const total = filtered.reduce((sum: number, item: SavedItem) => sum + item.price, 0);
-    setTotalExpenses(total);
-  };
-
   useEffect(() => {
     filterItemsByMonth(allItems, selectedMonth);
-  }, [selectedMonth, allItems]);
+  }, [selectedMonth, allItems, filterItemsByMonth]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { saveExpense, getexpensesByTrackId} from "@/lib/api";
 import TrackIdManager from "@/components/TrackIdManager";
 import ErrorSnackbar from "@/components/ErrorSnackbar";
@@ -35,7 +35,12 @@ export default function Home() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const fetchExpenses = async (trackIdParam: string) => {
+  const calculateTotalExpenses = useCallback((expenses: SavedExpense[]) => {
+    const total = expenses.reduce((sum, expense) => sum + expense.price, 0);
+    setTotalExpenses(total);
+  }, []);
+
+  const fetchExpenses = useCallback(async (trackIdParam: string) => {
     try {
       setLoading(true);
       const expenses = await getexpensesByTrackId(trackIdParam);
@@ -54,7 +59,7 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [calculateTotalExpenses]);
 
   useEffect(() => {
     // Try to initialize trackId from localStorage so the form works
@@ -73,11 +78,6 @@ export default function Home() {
       sessionStorage.setItem('trackId', newTrackId);
       fetchExpenses(newTrackId);
     }
-  };
-
-  const calculateTotalExpenses = (expenses: SavedExpense[]) => {
-    const total = expenses.reduce((sum, expense) => sum + expense.price, 0);
-    setTotalExpenses(total);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

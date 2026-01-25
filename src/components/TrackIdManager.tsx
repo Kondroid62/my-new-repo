@@ -3,16 +3,6 @@
 import { useState, useEffect } from 'react';
 import TrackIdForm from './TrackIdForm';
 
-interface SupabaseExpense {
-  id: string;
-  description?: string;
-  price: number;
-  category?: string;
-  user?: string;
-  expense_at?: string;
-  track_id: string;
-}
-
 interface TrackIdManagerProps {
   onTrackIdChange?: (trackId: string | null) => void;
 }

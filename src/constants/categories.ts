@@ -1,5 +1,5 @@
 export const CATEGORIES = {
-  "food_drinks": "食品・飲料",
+  "food": "食品",
   "clothing": "衣類",
   "electronics": "電子機器",
   "entertainment": "エンターテインメント",

@@ -15,18 +15,20 @@ interface SavedExpense {
   price: number;
   category: string;
   user: string;
-  description?: string;
+  item?: string;
   expense_at?: string; // ISO timestamp
 }
 
 export default function Home() {
   const [expenseName, setExpenseName] = useState("");
   const [price, setPrice] = useState("");
-  const [category, setCategory] = useState<CategoryKey>("food_drinks");
-  const [description, setNote] = useState("");
+  const [category, setCategory] = useState<CategoryKey>(() => {
+    const firstKey = Object.keys(CATEGORIES)[0] as CategoryKey;
+    return firstKey;
+  });
   const [expenseDate, setExpenseDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [savedExpenses, setSavedExpenses] = useState<SavedExpense[]>([]);
-  const [totalSavings, setTotalSavings] = useState(0);
+  const [totalExpenses, setTotalExpenses] = useState(0);
   const [trackId, setTrackId] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -42,11 +44,11 @@ export default function Home() {
         price: expense.price,
         category: expense.category,
         user: expense.user,
-        description: expense.description,
+        item: expense.item,
         expense_at: expense.expense_at
       }));
       setSavedExpenses(formattedExpenses);
-      calculateTotalSavings(formattedExpenses);
+      calculateTotalExpenses(formattedExpenses);
     } catch (error) {
       console.error("Error fetching expenses:", error);
     } finally {
@@ -73,9 +75,9 @@ export default function Home() {
     }
   };
 
-  const calculateTotalSavings = (expenses: SavedExpense[]) => {
+  const calculateTotalExpenses = (expenses: SavedExpense[]) => {
     const total = expenses.reduce((sum, expense) => sum + expense.price, 0);
-    setTotalSavings(total);
+    setTotalExpenses(total);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -93,7 +95,7 @@ export default function Home() {
         price: parseFloat(price),
         category,
         user: "anonymous", // 仮のユーザー名
-        description: expenseName,
+        item: expenseName,
         expense_at: expenseDate
       });
       
@@ -103,8 +105,7 @@ export default function Home() {
       // Clear form
       setExpenseName("");
   setPrice("");
-  setCategory("food_drinks");
-  setNote("");
+  setCategory(Object.keys(CATEGORIES)[0] as CategoryKey);
   setExpenseDate(new Date().toISOString().slice(0, 10));
       setSuccessMessage("Expense saved")
     } catch (error) {
@@ -184,9 +185,9 @@ export default function Home() {
         {/* メインカード - グラスモーフィズム */}
         <div className="glass-card p-6 mb-8">
           <div className="text-center mb-6">
-            <p className="text-sm text-white/80 mb-2">Total Used</p>
+            <p className="text-sm text-white/80 mb-2">Total Expenses</p>
             <p className="text-4xl font-bold text-white drop-shadow-lg">
-              ¥{totalSavings}
+              ¥{totalExpenses}
             </p>
           </div>
 
@@ -230,7 +231,7 @@ export default function Home() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="expenseName" className="glass-label">
-                  Who bought
+                  What bought
                 </label>
                 <input
                   type="text"
@@ -255,19 +256,6 @@ export default function Home() {
                   required
                 />
               </div>
-            </div>
-            <div>
-              <label htmlFor="description" className="glass-label">
-                Note
-              </label>
-              <input
-                type="description"
-                id="description"
-                value={description}
-                onChange={(e) => setNote(e.target.value)}
-                className="glass-input"
-                placeholder="https://example.com/product"
-              />
             </div>
 
 
@@ -305,7 +293,7 @@ export default function Home() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <h3 className="font-medium text-white">
-                        {expense.description || "No description"}
+                        {expense.item || "No item"}
                       </h3>
                     </div>
                     <p className="text-sm text-white/70">

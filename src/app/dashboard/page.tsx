@@ -9,13 +9,12 @@ interface SavedItem {
   itemName: string;
   price: number;
   category: string;
-  url?: string;
   date: string;
 }
 
 interface SupabaseExpense {
   id: string;
-  description?: string;
+  item?: string;
   price: number;
   category?: string;
   user?: string;
@@ -24,9 +23,14 @@ interface SupabaseExpense {
 
 export default function DashboardPage() {
   const [items, setItems] = useState<SavedItem[]>([]);
-  const [totalSavings, setTotalSavings] = useState(0);
+  const [allItems, setAllItems] = useState<SavedItem[]>([]);
+  const [totalExpenses, setTotalExpenses] = useState(0);
   const [loading, setLoading] = useState(true);
   const [trackId, setTrackId] = useState<string>('');
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  });
 
   useEffect(() => {
     // First try sessionStorage, then localStorage
@@ -49,21 +53,34 @@ export default function DashboardPage() {
       const items = await getexpensesByTrackId(trackIdParam);
       const formattedItems = items.map((item: SupabaseExpense) => ({
         id: item.id,
-        itemName: item.description || 'No description',
+        itemName: item.item || 'No item',
         price: item.price,
         category: item.category || 'Other',
-        url: undefined,
         date: item.expense_at || ''
       }));
-      setItems(formattedItems);
-      const total = formattedItems.reduce((sum: number, item: SavedItem) => sum + item.price, 0);
-      setTotalSavings(total);
+      setAllItems(formattedItems);
+      filterItemsByMonth(formattedItems, selectedMonth);
     } catch (error) {
       console.error('Error fetching items:', error);
     } finally {
       setLoading(false);
     }
   };
+
+  const filterItemsByMonth = (itemsToFilter: SavedItem[], month: string) => {
+    const filtered = itemsToFilter.filter(item => {
+      if (!item.date) return false;
+      const itemMonth = item.date.substring(0, 7); // YYYY-MM format
+      return itemMonth === month;
+    });
+    setItems(filtered);
+    const total = filtered.reduce((sum: number, item: SavedItem) => sum + item.price, 0);
+    setTotalExpenses(total);
+  };
+
+  useEffect(() => {
+    filterItemsByMonth(allItems, selectedMonth);
+  }, [selectedMonth, allItems]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -76,6 +93,23 @@ export default function DashboardPage() {
 
   const formatPrice = (price: number) => {
     return `¥${price}`;
+  };
+
+  const getAvailableMonths = () => {
+    const months = new Set<string>();
+    allItems.forEach(item => {
+      if (item.date) {
+        const month = item.date.substring(0, 7);
+        months.add(month);
+      }
+    });
+    return Array.from(months).sort().reverse();
+  };
+
+  const formatMonthLabel = (monthString: string) => {
+    const [year, month] = monthString.split('-');
+    const date = new Date(parseInt(year), parseInt(month) - 1);
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
   };
 
   return (
@@ -95,11 +129,34 @@ export default function DashboardPage() {
 
         <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-8">Dashboard</h1>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
-          <div className="text-center">
-            <p className="text-gray-600 dark:text-gray-400 mb-2">Total Savings</p>
-            <p className="text-5xl font-bold text-green-600 dark:text-green-400">{formatPrice(totalSavings)}</p>
-            <p className="text-gray-500 dark:text-gray-400 mt-2">Total items: {items.length}</p>
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+          <div className="flex flex-col items-center gap-4">
+            <div className="flex items-center gap-2">
+              <label htmlFor="monthSelect" className="text-gray-700 dark:text-gray-300 font-medium">
+                Month:
+              </label>
+              <select
+                id="monthSelect"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                {getAvailableMonths().map((month) => (
+                  <option key={month} value={month}>
+                    {formatMonthLabel(month)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="text-center">
+              <p className="text-sm text-gray-600 dark:text-gray-400">Total Expenses</p>
+              <p className="text-4xl font-bold text-green-600 dark:text-green-400">
+                {formatPrice(totalExpenses)}
+              </p>
+              <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">
+                {items.length} {items.length === 1 ? 'item' : 'items'}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -109,51 +166,35 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">All Saved Items</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+              Expenses for {formatMonthLabel(selectedMonth)}
+            </h2>
             
             {items.length === 0 ? (
-              <p className="text-gray-500 dark:text-gray-400 text-center py-8">No saved items yet</p>
+              <p className="text-gray-500 dark:text-gray-400 text-center py-8">No expenses for this month</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
                     <tr className="border-b-2 border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Date</th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Item Name</th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Category</th>
-                      <th className="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">URL</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Price</th>
+                      <th className="text-center py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Date</th>
+                      <th className="text-center py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Price</th>
+                      <th className="text-center py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Item Name</th>
+                      <th className="text-center py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Category</th>
                     </tr>
                   </thead>
                   <tbody>
                     {items.map((item) => (
                       <tr key={item.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                        <td className="py-3 px-4 text-gray-600 dark:text-gray-400 text-sm">{formatDate(item.date)}</td>
-                        <td className="py-3 px-4 text-gray-800 dark:text-gray-200 font-medium">{item.itemName}</td>
-                        <td className="py-3 px-4">
+                        <td className="py-3 px-4 text-center text-gray-600 dark:text-gray-400 text-sm">{formatDate(item.date)}</td>
+                        <td className="py-3 px-4 text-center font-semibold text-green-600 dark:text-green-400">
+                          {formatPrice(item.price)}
+                        </td>
+                        <td className="py-3 px-4 text-center text-gray-800 dark:text-gray-200 font-medium">{item.itemName}</td>
+                        <td className="py-3 px-4 text-center">
                           <span className="inline-block px-3 py-1 text-sm rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
                             {item.category}
                           </span>
-                        </td>
-                        <td className="py-3 px-4">
-                          {item.url ? (
-                            <a
-                              href={item.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                              title="View product"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                              </svg>
-                            </a>
-                          ) : (
-                            <span className="text-gray-400 dark:text-gray-600">-</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-right font-semibold text-green-600 dark:text-green-400">
-                          {formatPrice(item.price)}
                         </td>
                       </tr>
                     ))}

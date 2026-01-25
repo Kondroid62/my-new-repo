@@ -12,7 +12,7 @@ export const saveExpense = async (expenseData: {
   price: number
   category?: string
   user?: string
-  description?: string
+  item?: string
   expense_at?: string // ISO timestamp
 }) => {
   const { data, error } = await supabase

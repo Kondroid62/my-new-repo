@@ -4,13 +4,13 @@ import { useState, useEffect } from 'react';
 import TrackIdForm from './TrackIdForm';
 import TrackIdDisplay from './TrackIdDisplay';
 
-interface SupabaseItem {
+interface SupabaseExpense {
   id: string;
-  name: string;
+  description?: string;
   price: number;
   category?: string;
-  url?: string;
-  saved_at: string;
+  user?: string;
+  expense_at?: string;
   track_id: string;
 }
 
@@ -20,7 +20,7 @@ interface TrackIdManagerProps {
 
 export default function TrackIdManager({ onTrackIdChange }: TrackIdManagerProps) {
   const [trackId, setTrackId] = useState<string | null>(null);
-  const [records, setRecords] = useState<SupabaseItem[]>([]);
+  const [records, setRecords] = useState<SupabaseExpense[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -54,8 +54,8 @@ export default function TrackIdManager({ onTrackIdChange }: TrackIdManagerProps)
 
   const searchRecords = async (id: string, showError = false) => {
     try {
-      const { getItemsByTrackId } = await import('@/lib/api');
-      const items = await getItemsByTrackId(id);
+      const { getexpensesByTrackId } = await import('@/lib/api');
+      const items = await getexpensesByTrackId(id);
       setRecords(items);
       
       if (showError && items.length === 0) {

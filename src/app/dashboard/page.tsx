@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { getItemsByTrackId } from '@/lib/api';
+import { getexpensesByTrackId } from '@/lib/api';
 
 interface SavedItem {
   id: string;
@@ -13,13 +13,13 @@ interface SavedItem {
   date: string;
 }
 
-interface SupabaseItem {
+interface SupabaseExpense {
   id: string;
-  name: string;
+  description?: string;
   price: number;
   category?: string;
-  url?: string;
-  saved_at: string;
+  user?: string;
+  expense_at?: string;
 }
 
 export default function DashboardPage() {
@@ -46,14 +46,14 @@ export default function DashboardPage() {
   const fetchItems = async (trackIdParam: string) => {
     try {
       setLoading(true);
-      const items = await getItemsByTrackId(trackIdParam);
-      const formattedItems = items.map((item: SupabaseItem) => ({
+      const items = await getexpensesByTrackId(trackIdParam);
+      const formattedItems = items.map((item: SupabaseExpense) => ({
         id: item.id,
-        itemName: item.name,
+        itemName: item.description || 'No description',
         price: item.price,
         category: item.category || 'Other',
-        url: item.url,
-        date: item.saved_at
+        url: undefined,
+        date: item.expense_at || ''
       }));
       setItems(formattedItems);
       const total = formattedItems.reduce((sum: number, item: SavedItem) => sum + item.price, 0);
@@ -70,9 +70,7 @@ export default function DashboardPage() {
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+      day: 'numeric'
     });
   };
 

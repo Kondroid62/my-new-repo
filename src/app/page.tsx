@@ -5,8 +5,6 @@ import { saveExpense, getexpensesByTrackId} from "@/lib/api";
 import TrackIdManager from "@/components/TrackIdManager";
 import ErrorSnackbar from "@/components/ErrorSnackbar";
 import SuccessSnackbar from "@/components/SuccessSnackbar";
-import DialInput from "@/components/DialInput";
-import RotateClockwiseIcon from "@/images/RotateClockwiseIcon";
 import Image from "next/image";
 import Logo from "@/images/not-today-shop-logo.svg";
 import Link from "next/link";
@@ -34,7 +32,6 @@ export default function Home() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [isDialOpen, setIsDialOpen] = useState(false);
 
   const fetchExpenses = async (trackIdParam: string) => {
     try {
@@ -199,26 +196,16 @@ export default function Home() {
                 <label htmlFor="price" className="glass-label">
                   Price
                 </label>
-                <div className="relative flex items-center">
-                  <input
-                    type="text"
-                    id="price"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value.replace(/,/g, ''))}
-                    className="glass-input pr-12"
-                    placeholder="0"
-                    inputMode="numeric"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setIsDialOpen(true)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md bg-white/10 hover:bg-white/20 text-white"
-                    aria-label="Open dial"
-                  >
-                    <RotateClockwiseIcon size={18} className="text-white" />
-                  </button>
-                </div>
+                <input
+                  type="text"
+                  id="price"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value.replace(/,/g, ''))}
+                  className="glass-input"
+                  placeholder="0"
+                  inputMode="numeric"
+                  required
+                />
               </div>
               <div>
                 <label htmlFor="category" className="glass-label">
@@ -296,20 +283,6 @@ export default function Home() {
           {/* Snackbars */}
           <ErrorSnackbar open={!!saveError} message={saveError} onClose={() => setSaveError(null)} />
           <SuccessSnackbar open={!!successMessage} message={successMessage} onClose={() => setSuccessMessage(null)} />
-          {/* Dial modal */}
-          {isDialOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center">
-              <div className="fixed inset-0 bg-black/50" onClick={() => setIsDialOpen(false)} />
-              <div className="relative z-50 w-full max-w-md p-6">
-                <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6">
-                  <DialInput value={price} onChange={setPrice} />
-                  <div className="mt-4 flex justify-end gap-2">
-                    <button className="glass-button-secondary px-4 py-2" onClick={() => setIsDialOpen(false)}>Done</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
         {loading && (

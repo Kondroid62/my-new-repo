@@ -31,6 +31,7 @@ export const getexpensesByTrackId = async (trackId: string) => {
     .select('*')
     .eq('track_id', trackId)
     .order('expense_at', { ascending: false })
+    .order('created_at', { ascending: false })
 
   if (error) throw error
   return data

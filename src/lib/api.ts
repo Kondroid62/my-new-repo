@@ -7,16 +7,17 @@ export const generateTrackId = () => {
 }
 
 // アイテム保存
-export const saveItem = async (itemData: {
+export const saveExpense = async (expenseData: {
   track_id: string
-  name: string
   price: number
   category?: string
-  url?: string
+  user?: string
+  description?: string
+  expense_at?: string // ISO timestamp
 }) => {
   const { data, error } = await supabase
-    .from('saved_items')
-    .insert(itemData)
+    .from('expenses')
+    .insert(expenseData)
     .select()
 
   if (error) throw error
@@ -24,12 +25,12 @@ export const saveItem = async (itemData: {
 }
 
 // track_idで抽出
-export const getItemsByTrackId = async (trackId: string) => {
+export const getexpensesByTrackId = async (trackId: string) => {
   const { data, error } = await supabase
-    .from('saved_items')
+    .from('expenses')
     .select('*')
     .eq('track_id', trackId)
-    .order('saved_at', { ascending: false })
+    .order('expense_at', { ascending: false })
 
   if (error) throw error
   return data
@@ -37,12 +38,12 @@ export const getItemsByTrackId = async (trackId: string) => {
 
 // 統計計算
 export const getTrackingStats = async (trackId: string) => {
-  const items = await getItemsByTrackId(trackId)
+  const expenses = await getexpensesByTrackId(trackId)
   
   return {
-    total_saved: items.reduce((sum, item) => sum + item.price, 0),
-    item_count: items.length,
-    average_price: items.length > 0 ? 
-      Math.round(items.reduce((sum, item) => sum + item.price, 0) / items.length) : 0
+    total_saved: expenses.reduce((sum, item) => sum + item.price, 0),
+    item_count: expenses.length,
+    average_price: expenses.length > 0 ? 
+      Math.round(expenses.reduce((sum, item) => sum + item.price, 0) / expenses.length) : 0
   }
 }

@@ -102,10 +102,12 @@ export default function TrackIdManager({ onTrackIdChange }: TrackIdManagerProps)
 
   return (
     <div className="glass-card p-6 mb-8 space-y-4 hover:bg-white/20">
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold text-white drop-shadow-lg">Track ID: <span className="text-green-300 font-bold text-2xl drop-shadow-md">{trackId}</span></h2>
-        <div className="text-sm text-white/70">{records.length} records found</div>
-      </div> 
+      <div className="flex items-center">
+        <h2 className="text-xl font-semibold text-white drop-shadow-lg">
+          <span className="block">Track ID:</span>
+          <span className="block text-green-300 font-bold text-2xl drop-shadow-md mt-1">{trackId}</span>
+        </h2>
+      </div>
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <button

@@ -20,7 +20,7 @@ const eslintConfig = [
   js.configs.recommended,
   
   // Next.js compatibility configs
-  ...compat.extends("next/core-web-vitals"),
+  ...compat.extends("next/core-web-vitals", "next/typescript"),
   
   // Global ignores
   {

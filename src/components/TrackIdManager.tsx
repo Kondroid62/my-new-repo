@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import TrackIdForm from './TrackIdForm';
-import TrackIdDisplay from './TrackIdDisplay';
 
 interface SupabaseExpense {
   id: string;
@@ -20,7 +19,6 @@ interface TrackIdManagerProps {
 
 export default function TrackIdManager({ onTrackIdChange }: TrackIdManagerProps) {
   const [trackId, setTrackId] = useState<string | null>(null);
-  const [records, setRecords] = useState<SupabaseExpense[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -56,7 +54,6 @@ export default function TrackIdManager({ onTrackIdChange }: TrackIdManagerProps)
     try {
       const { getexpensesByTrackId } = await import('@/lib/api');
       const items = await getexpensesByTrackId(id);
-      setRecords(items);
       
       if (showError && items.length === 0) {
         setError('This Track ID is not found');
@@ -67,7 +64,6 @@ export default function TrackIdManager({ onTrackIdChange }: TrackIdManagerProps)
       return items.length > 0;
     } catch (error) {
       console.error('Error searching records:', error);
-      setRecords([]);
       if (showError) {
         setError('Error searching for Track ID');
       }

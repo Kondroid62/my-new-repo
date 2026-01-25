@@ -8,7 +8,7 @@ import SuccessSnackbar from "@/components/SuccessSnackbar";
 import Image from "next/image";
 import Logo from "@/images/not-today-shop-logo.svg";
 import Link from "next/link";
-import { CATEGORIES, CategoryKey } from "@/constants/categories";
+import { CATEGORIES, type CategoryKey } from "@/constants/categories";
 
 interface SavedExpense {
   id: string;
@@ -65,7 +65,7 @@ export default function Home() {
       sessionStorage.setItem('trackId', saved);
       fetchExpenses(saved);
     }
-  }, []);
+  }, [fetchExpenses]);
 
   const handleTrackIdChange = (newTrackId: string | null) => {
     if (newTrackId) {
@@ -111,7 +111,7 @@ export default function Home() {
     } catch (error) {
       console.error("Error saving expense:", error);
       // show friendly but informative message in UI
-      const msg = (error as any)?.message || String(error);
+      const msg = error instanceof Error ? error.message : String(error);
   setSaveError(msg);
     } finally {
       setLoading(false);

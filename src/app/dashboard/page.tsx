@@ -26,26 +26,10 @@ export default function DashboardPage() {
   const [allItems, setAllItems] = useState<SavedItem[]>([]);
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [trackId, setTrackId] = useState<string>('');
   const [selectedMonth, setSelectedMonth] = useState(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   });
-
-  useEffect(() => {
-    // First try sessionStorage, then localStorage
-    let storedTrackId = sessionStorage.getItem('trackId');
-    if (!storedTrackId) {
-      storedTrackId = localStorage.getItem('notTodayShopTrackId');
-    }
-    
-    if (storedTrackId) {
-      setTrackId(storedTrackId);
-      fetchItems(storedTrackId);
-    } else {
-      setLoading(false);
-    }
-  }, []);
 
   const fetchItems = async (trackIdParam: string) => {
     try {
@@ -66,6 +50,20 @@ export default function DashboardPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // First try sessionStorage, then localStorage
+    let storedTrackId = sessionStorage.getItem('trackId');
+    if (!storedTrackId) {
+      storedTrackId = localStorage.getItem('notTodayShopTrackId');
+    }
+    
+    if (storedTrackId) {
+      fetchItems(storedTrackId);
+    } else {
+      setLoading(false);
+    }
+  }, [fetchItems]);
 
   const filterItemsByMonth = (itemsToFilter: SavedItem[], month: string) => {
     const filtered = itemsToFilter.filter(item => {
